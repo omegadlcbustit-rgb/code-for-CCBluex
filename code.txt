@@ -1,0 +1,41 @@
+package fun.rich.features.impl.movement;
+
+import antidaunleak.api.annotation.Native;
+import fun.rich.features.module.Module;
+import fun.rich.features.module.ModuleCategory;
+import fun.rich.features.module.setting.implement.SelectSetting;
+import fun.rich.utils.client.chat.ChatMessage;
+import fun.rich.utils.client.managers.event.EventHandler;
+import fun.rich.events.player.TickEvent;
+import fun.rich.utils.math.time.StopWatch;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
+import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
+
+@Getter
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class LongJump extends Module {
+    SelectSetting modeSetting = new SelectSetting("Режим", "Режим прыжка")
+            .value("Shulker Screen").selected("Shulker Screen");
+    @NonFinal
+    private boolean wasInShulkerScreen = false;
+    private StopWatch timer = new StopWatch();
+
+    public LongJump() {
+        super("LongJump", "Long Jump", ModuleCategory.MOVEMENT);
+        setup(modeSetting);
+    }
+
+    @EventHandler
+    private void tickEvent(TickEvent event) {
+        if (modeSetting.isSelected("Shulker Screen")) {
+            if (mc.currentScreen instanceof ShulkerBoxScreen) {
+                StopWatch speedTimer = new StopWatch();
+                float speed = 0.9F;
+                mc.player.addVelocity(0, speed, 0);
+            }
+        }
+    }
+}
